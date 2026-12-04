@@ -1,0 +1,9 @@
+{"jobs": [
+ {"id": "11111111-2222-3333-4444-555555555555", "title": "Platform Engineer", "location": "Remote - Canada",
+  "publishedAt": "2026-11-01T00:00:00.000+00:00", "jobUrl": "https://jobs.ashbyhq.com/initech/11111111-2222-3333-4444-555555555555",
+  "descriptionPlain": "Run our Kubernetes platform. Experience with Terraform and AWS required.",
+  "descriptionHtml": "<p>Run our Kubernetes platform.</p>"},
+ {"id": "99999999-2222-3333-4444-555555555555", "title": "Designer", "location": "Toronto",
+  "publishedAt": "2026-12-01T00:00:00.000+00:00", "jobUrl": "https://jobs.ashbyhq.com/initech/99999999-2222-3333-4444-555555555555",
+  "descriptionHtml": "<p>Design things.</p><ul><li>Figma</li></ul>"}
+]}

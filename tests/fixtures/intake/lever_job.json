@@ -1,0 +1,6 @@
+{"id": "aaaa-1111", "text": "Machine Learning Engineer", "hostedUrl": "https://jobs.lever.co/globex/aaaa-1111",
+ "createdAt": 1764000000000, "categories": {"location": "Vancouver, BC", "team": "ML"},
+ "descriptionPlain": "Train and deploy models with PyTorch.",
+ "lists": [{"text": "What you'll do", "content": "<li>Build training pipelines</li><li>Deploy on Kubernetes</li>"},
+           {"text": "Requirements", "content": "<li>Strong Python</li>"}],
+ "additionalPlain": "We are an equal opportunity employer."}

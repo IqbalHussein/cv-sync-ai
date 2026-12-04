@@ -1,0 +1,8 @@
+{"jobs": [
+ {"id": 4001, "title": "Backend Engineer", "updated_at": "2026-11-20T10:00:00-05:00",
+  "absolute_url": "https://boards.greenhouse.io/acme/jobs/4001", "location": {"name": "Toronto, ON"},
+  "content": "&lt;p&gt;Build services in &lt;strong&gt;Python&lt;/strong&gt; and PostgreSQL.&lt;/p&gt;&lt;h3&gt;Requirements&lt;/h3&gt;&lt;ul&gt;&lt;li&gt;3+ years with Python&lt;/li&gt;&lt;li&gt;Experience with Docker and AWS&lt;/li&gt;&lt;/ul&gt;"},
+ {"id": 4002, "title": "Frontend Engineer", "updated_at": "2026-12-01T09:00:00-05:00",
+  "absolute_url": "https://boards.greenhouse.io/acme/jobs/4002", "location": {"name": "Remote"},
+  "content": "&lt;p&gt;Build UIs with React and TypeScript.&lt;/p&gt;"}
+]}

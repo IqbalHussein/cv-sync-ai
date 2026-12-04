@@ -1,0 +1,5 @@
+{
+  "job_id": "gh-4012345",
+  "text": "Dear Hiring Manager,\n\nI'm excited to apply for the Backend Engineer, Platform role at Northwind Labs. Building reliable Python services is the work I enjoy most, and your focus on platform ownership is exactly where I want to grow.\n\nMost recently I built a REST API in Python and FastAPI that serves 2,000 daily requests, containerized three services with Docker, and set up GitHub Actions CI with unit tests. I also wrote PostgreSQL reports that cut weekly reporting time from 3 hours to 20 minutes.\n\nI'd welcome the chance to talk about how I can contribute to Northwind's platform team. Thank you for your consideration.\n\nSincerely,\nJordan Lee",
+  "flags": []
+}

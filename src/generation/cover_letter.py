@@ -141,4 +141,4 @@ def generate_grounded_cover_letter(
 
     text = out.text.strip()
     flags = check_grounding(text, [resume_text], resume_text, extra_allowed_text=f"{title} {company}")
-    return CoverLetter(job_id=job.get("id", ""), text=text, flags=flags)
+    return CoverLetter(job_id=str(job.get("id", "")), text=text, flags=flags)

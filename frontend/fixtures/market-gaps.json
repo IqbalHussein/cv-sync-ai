@@ -1,0 +1,71 @@
+{
+  "threshold": 0.7,
+  "gaps": [
+    {
+      "skill": "AWS",
+      "jobs_missing": 2,
+      "jobs_unlocked": 1,
+      "total_score_gain": 0.27,
+      "job_ids": [
+        "gh-4012345",
+        "ab-77f0"
+      ],
+      "resources": [
+        {
+          "skill": "AWS",
+          "title": "AWS Cloud Practitioner Essentials",
+          "url": "https://aws.amazon.com/training/digital/aws-cloud-practitioner-essentials/",
+          "type": "Course"
+        }
+      ]
+    },
+    {
+      "skill": "Kubernetes",
+      "jobs_missing": 1,
+      "jobs_unlocked": 1,
+      "total_score_gain": 0.14,
+      "job_ids": [
+        "gh-4012345"
+      ],
+      "resources": [
+        {
+          "skill": "Kubernetes",
+          "title": "Kubernetes Basics Tutorial",
+          "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/",
+          "type": "Documentation"
+        }
+      ]
+    },
+    {
+      "skill": "Airflow",
+      "jobs_missing": 1,
+      "jobs_unlocked": 0,
+      "total_score_gain": 0.09,
+      "job_ids": [
+        "ab-77f0"
+      ],
+      "resources": []
+    },
+    {
+      "skill": "Spark",
+      "jobs_missing": 1,
+      "jobs_unlocked": 0,
+      "total_score_gain": 0.08,
+      "job_ids": [
+        "ab-77f0"
+      ],
+      "resources": []
+    },
+    {
+      "skill": "Terraform",
+      "jobs_missing": 1,
+      "jobs_unlocked": 0,
+      "total_score_gain": 0.03,
+      "job_ids": [
+        "gh-4012345"
+      ],
+      "resources": []
+    }
+  ],
+  "method": "requirements"
+}

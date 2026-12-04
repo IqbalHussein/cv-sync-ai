@@ -1,0 +1,111 @@
+{
+  "job_id": "gh-4012345",
+  "requirements": [
+    {
+      "id": "R1",
+      "text": "2+ years building production backend services in Python",
+      "kind": "must",
+      "category": "years",
+      "skills": [
+        "Python"
+      ]
+    },
+    {
+      "id": "R2",
+      "text": "Experience with Docker and Kubernetes",
+      "kind": "must",
+      "category": "skill",
+      "skills": [
+        "Docker",
+        "Kubernetes"
+      ]
+    },
+    {
+      "id": "R3",
+      "text": "Familiarity with AWS",
+      "kind": "must",
+      "category": "skill",
+      "skills": [
+        "AWS"
+      ]
+    },
+    {
+      "id": "R4",
+      "text": "Strong SQL / PostgreSQL",
+      "kind": "must",
+      "category": "skill",
+      "skills": [
+        "SQL",
+        "PostgreSQL"
+      ]
+    },
+    {
+      "id": "R5",
+      "text": "CI/CD pipelines",
+      "kind": "nice",
+      "category": "skill",
+      "skills": [
+        "CI/CD"
+      ]
+    },
+    {
+      "id": "R6",
+      "text": "Terraform",
+      "kind": "nice",
+      "category": "skill",
+      "skills": [
+        "Terraform"
+      ]
+    }
+  ],
+  "judgments": [
+    {
+      "requirement_id": "R1",
+      "status": "partial",
+      "resume_line_ids": [
+        "L4"
+      ],
+      "reason": "Built a production Python API, but as a student project rather than 2+ years of professional work."
+    },
+    {
+      "requirement_id": "R2",
+      "status": "partial",
+      "resume_line_ids": [
+        "L5"
+      ],
+      "reason": "Docker is shown; no Kubernetes experience on the resume."
+    },
+    {
+      "requirement_id": "R3",
+      "status": "gap",
+      "resume_line_ids": [],
+      "reason": "No AWS or other cloud provider experience mentioned."
+    },
+    {
+      "requirement_id": "R4",
+      "status": "met",
+      "resume_line_ids": [
+        "L6",
+        "L9"
+      ],
+      "reason": "Wrote PostgreSQL reports with a measurable result."
+    },
+    {
+      "requirement_id": "R5",
+      "status": "met",
+      "resume_line_ids": [
+        "L5"
+      ],
+      "reason": "Set up GitHub Actions CI with unit tests."
+    },
+    {
+      "requirement_id": "R6",
+      "status": "gap",
+      "resume_line_ids": [],
+      "reason": "Terraform is not mentioned."
+    }
+  ],
+  "fit_score": 0.5,
+  "must_have_gaps": 1,
+  "method": "requirements"
+}

@@ -1,0 +1,54 @@
+{
+  "jobs": [
+    {
+      "id": "gh-4012345",
+      "title": "Backend Engineer, Platform",
+      "company": "Northwind Labs",
+      "text": "Backend Engineer, Platform\nNorthwind Labs\n\nWhat you'll do\n- Build and operate Python services on Kubernetes in AWS\n- Own PostgreSQL schemas and performance\n\nRequirements\n- 2+ years building production backend services in Python\n- Experience with Docker and Kubernetes\n- Familiarity with AWS\n- Strong SQL / PostgreSQL\n\nNice to have\n- CI/CD pipelines\n- Terraform",
+      "skills": [
+        "Python",
+        "Kubernetes",
+        "AWS",
+        "PostgreSQL",
+        "Docker",
+        "CI/CD"
+      ],
+      "url": "https://boards.greenhouse.io/northwind/jobs/4012345",
+      "location": "Toronto, ON (Hybrid)",
+      "source": "greenhouse"
+    },
+    {
+      "id": "lv-8c1d",
+      "title": "Full-Stack Developer Intern",
+      "company": "Lumen Health",
+      "text": "Full-Stack Developer Intern\nLumen Health\n\nRequirements\n- Currently pursuing a degree in Computer Science or Software Engineering\n- Experience with React and TypeScript\n- Some backend experience (Python or Node)\n- Comfortable with Git\nNice to have\n- SQL\n- Healthcare interest",
+      "skills": [
+        "React",
+        "TypeScript",
+        "Python",
+        "SQL",
+        "Git"
+      ],
+      "url": "https://jobs.lever.co/lumenhealth/8c1d",
+      "location": "Remote (Canada)",
+      "source": "lever"
+    },
+    {
+      "id": "ab-77f0",
+      "title": "Data Engineer",
+      "company": "Copperline",
+      "text": "Data Engineer\nCopperline\n\nRequirements\n- 3+ years of data engineering experience\n- Python and SQL\n- Airflow or similar orchestration\n- Spark\n- AWS",
+      "skills": [
+        "Python",
+        "SQL",
+        "Airflow",
+        "Spark",
+        "AWS"
+      ],
+      "url": "https://jobs.ashbyhq.com/copperline/77f0",
+      "location": "Vancouver, BC",
+      "source": "ashby"
+    }
+  ],
+  "skipped": 0
+}

@@ -1,0 +1,81 @@
+{
+  "text": "Jordan Lee\njordan@example.com · github.com/jordanlee\nBachelor of Engineering, Software — Carleton University, expected 2027\nBuilt a REST API in Python and FastAPI serving 2,000 daily requests for a campus club app\nContainerized three services with Docker and set up GitHub Actions CI with unit tests\nWrote SQL reports in PostgreSQL that cut weekly reporting time from 3 hours to 20 minutes\nLed a 4-person Agile team through two-week sprints; ran standups and retrospectives\nImplemented a React dashboard with TypeScript to visualize sensor data\nPython, TypeScript, SQL, Docker, Git, Linux, React, FastAPI",
+  "sections": {
+    "summary": "Jordan Lee",
+    "experience": "Built a REST API in Python and FastAPI serving 2,000 daily requests for a campus club app\nContainerized three services with Docker and set up GitHub Actions CI with unit tests\nWrote SQL reports in PostgreSQL that cut weekly reporting time from 3 hours to 20 minutes\nLed a 4-person Agile team through two-week sprints; ran standups and retrospectives",
+    "skills": "Python, TypeScript, SQL, Docker, Git, Linux, React, FastAPI",
+    "education": "Bachelor of Engineering, Software — Carleton University, expected 2027",
+    "projects": "Implemented a React dashboard with TypeScript to visualize sensor data"
+  },
+  "skills_all": [
+    "Python",
+    "FastAPI",
+    "Docker",
+    "CI/CD",
+    "Unit Testing",
+    "SQL",
+    "PostgreSQL",
+    "Agile",
+    "React",
+    "TypeScript",
+    "Git",
+    "Linux"
+  ],
+  "skills_section": [
+    "Python",
+    "TypeScript",
+    "SQL",
+    "Docker",
+    "Git",
+    "Linux",
+    "React",
+    "FastAPI"
+  ],
+  "lines": [
+    {
+      "id": "L1",
+      "text": "Jordan Lee",
+      "section": "header"
+    },
+    {
+      "id": "L2",
+      "text": "jordan@example.com · github.com/jordanlee",
+      "section": "header"
+    },
+    {
+      "id": "L3",
+      "text": "Bachelor of Engineering, Software — Carleton University, expected 2027",
+      "section": "education"
+    },
+    {
+      "id": "L4",
+      "text": "Built a REST API in Python and FastAPI serving 2,000 daily requests for a campus club app",
+      "section": "experience"
+    },
+    {
+      "id": "L5",
+      "text": "Containerized three services with Docker and set up GitHub Actions CI with unit tests",
+      "section": "experience"
+    },
+    {
+      "id": "L6",
+      "text": "Wrote SQL reports in PostgreSQL that cut weekly reporting time from 3 hours to 20 minutes",
+      "section": "experience"
+    },
+    {
+      "id": "L7",
+      "text": "Led a 4-person Agile team through two-week sprints; ran standups and retrospectives",
+      "section": "experience"
+    },
+    {
+      "id": "L8",
+      "text": "Implemented a React dashboard with TypeScript to visualize sensor data",
+      "section": "projects"
+    },
+    {
+      "id": "L9",
+      "text": "Python, TypeScript, SQL, Docker, Git, Linux, React, FastAPI",
+      "section": "skills"
+    }
+  ]
+}

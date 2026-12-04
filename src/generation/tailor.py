@@ -74,7 +74,7 @@ def tailor_resume(
     """Return grounded rewrites of resume lines for `job`. Raises LLMError on LLM failure."""
     llm = llm or get_llm()
     cands = candidate_lines(resume)
-    job_id = job.get("id", "")
+    job_id = str(job.get("id", ""))
     if not cands:
         return TailorResult(job_id=job_id, bullets=[], dropped=0)
 

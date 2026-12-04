@@ -18,6 +18,8 @@ interface Persisted {
 
 export interface State extends Persisted {
   hydrated: boolean;
+  /** null until /health answers; treated as available meanwhile. */
+  llm: boolean | null;
   fitBusy: Record<string, boolean>;
   fitError: Record<string, string>;
 }
@@ -34,7 +36,7 @@ const empty: Persisted = {
   covers: {},
 };
 
-const SERVER_STATE: State = { ...empty, hydrated: false, fitBusy: {}, fitError: {} };
+const SERVER_STATE: State = { ...empty, hydrated: false, llm: null, fitBusy: {}, fitError: {} };
 
 let state: State = SERVER_STATE;
 let loaded = false;
@@ -187,6 +189,27 @@ export function acceptAllClean(jobId: string) {
 
 export function setCover(jobId: string, cover: CoverLetter) {
   set({ covers: { ...state.covers, [jobId]: cover } });
+}
+
+let healthAsked = false;
+export async function loadHealth() {
+  if (healthAsked) return;
+  healthAsked = true;
+  try {
+    const h = await api.health();
+    set({ llm: h.llm }, false);
+  } catch {
+    healthAsked = false; // leave llm unknown; try again next load
+  }
+}
+
+/** For AI actions: an llm_unavailable error flips the app into the no-AI state and returns null (no error to show). */
+export function aiErr(e: unknown): string | null {
+  if (e instanceof api.ApiError && e.llmUnavailable) {
+    set({ llm: false }, false);
+    return null;
+  }
+  return errMsg(e);
 }
 
 export function errMsg(e: unknown): string {

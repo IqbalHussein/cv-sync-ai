@@ -36,13 +36,18 @@ export default function LearnPage() {
   const fresh = result && result.key === key ? result : null;
   const titles = new Map(s.jobs.map((j) => [j.id, j.title]));
   const maxMissing = Math.max(1, ...(fresh?.data?.gaps.map((g) => g.jobs_missing) ?? [1]));
+  const skillsOnly = fresh?.data?.method === "skills_only";
   const unchecked = s.jobs.length - reports.length;
 
   return (
     <div className="max-w-[860px]">
       <PageHeader
         title="Learn next"
-        sub="Skills that show up as gaps across your saved jobs. The solid part of each bar is how many jobs the skill would move over the fit threshold."
+        sub={
+          skillsOnly
+            ? "Skills your saved jobs ask for that your resume doesn't mention, ranked by how many jobs ask for them."
+            : "Skills that show up as gaps across your saved jobs. The solid part of each bar is how many jobs the skill would move over the fit threshold."
+        }
       />
 
       {s.jobs.length === 0 ? (
@@ -81,7 +86,7 @@ export default function LearnPage() {
           {fresh?.data && fresh.data.gaps.length > 0 && (
             <ol className="border-t border-rule">
               {fresh.data.gaps.map((g) => {
-                const solid = (g.jobs_unlocked / maxMissing) * 100;
+                const solid = skillsOnly ? 0 : (g.jobs_unlocked / maxMissing) * 100;
                 const total = (g.jobs_missing / maxMissing) * 100;
                 return (
                   <li key={g.skill} className="border-b border-rule py-5">
@@ -90,19 +95,34 @@ export default function LearnPage() {
                       <div>
                         <div
                           role="img"
-                          aria-label={`${g.skill}: unlocks ${g.jobs_unlocked} of ${g.jobs_missing} jobs missing it`}
+                          aria-label={
+                            skillsOnly
+                              ? `${g.skill}: asked for by ${g.jobs_missing} of your saved jobs`
+                              : `${g.skill}: unlocks ${g.jobs_unlocked} of ${g.jobs_missing} jobs missing it`
+                          }
                           className="relative h-3 w-full"
                         >
-                          <div className="absolute inset-y-0 left-0 rounded-[2px] bg-cobalt/30" style={{ width: `${total}%` }} />
-                          <div className="absolute inset-y-0 left-0 rounded-[2px] bg-cobalt-solid" style={{ width: `${solid}%` }} />
+                          <div
+                            className={`absolute inset-y-0 left-0 rounded-[2px] ${skillsOnly ? "bg-cobalt-solid" : "bg-cobalt/30"}`}
+                            style={{ width: `${total}%` }}
+                          />
+                          {!skillsOnly && (
+                            <div className="absolute inset-y-0 left-0 rounded-[2px] bg-cobalt-solid" style={{ width: `${solid}%` }} />
+                          )}
                         </div>
                         <p className="mt-2 text-[15px]">
-                          {g.jobs_unlocked > 0 ? (
-                            <span className="font-medium">Unlocks {g.jobs_unlocked} {g.jobs_unlocked === 1 ? "job" : "jobs"}</span>
+                          {skillsOnly ? (
+                            <span className="text-ink-soft">Asked for by {g.jobs_missing} saved {g.jobs_missing === 1 ? "job" : "jobs"}: </span>
                           ) : (
-                            <span className="text-ink-soft">Doesn&apos;t unlock a job on its own</span>
+                            <>
+                              {g.jobs_unlocked > 0 ? (
+                                <span className="font-medium">Unlocks {g.jobs_unlocked} {g.jobs_unlocked === 1 ? "job" : "jobs"}</span>
+                              ) : (
+                                <span className="text-ink-soft">Doesn&apos;t unlock a job on its own</span>
+                              )}
+                              <span className="text-ink-soft">, missing from {g.jobs_missing} saved {g.jobs_missing === 1 ? "job" : "jobs"}: </span>
+                            </>
                           )}
-                          <span className="text-ink-soft">, missing from {g.jobs_missing} saved {g.jobs_missing === 1 ? "job" : "jobs"}: </span>
                           {g.job_ids.map((id, i) => (
                             <span key={id}>
                               {i > 0 && ", "}

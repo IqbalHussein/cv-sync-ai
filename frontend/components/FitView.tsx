@@ -39,12 +39,14 @@ function RequirementRow({
   expanded,
   onToggle,
   onActive,
+  onShow,
 }: {
   req: Requirement;
   judgment: RequirementJudgment | undefined;
   expanded: boolean;
   onToggle: () => void;
   onActive: (m: ActiveMark | null, source: "row" | "chip") => void;
+  onShow: (m: ActiveMark) => void;
 }) {
   const status = judgment?.status ?? "gap";
   const ids = judgment?.resume_line_ids ?? [];
@@ -87,6 +89,15 @@ function RequirementRow({
               ))}
             </div>
           )}
+          {ids.length > 0 && (
+            <button
+              type="button"
+              onClick={() => onShow({ ids, status })}
+              className="mt-1.5 text-[13px] font-medium text-cobalt underline underline-offset-2 lg:hidden"
+            >
+              Show in resume
+            </button>
+          )}
           {expanded && judgment && (
             <p className="row-in mt-2 max-w-[60ch] text-[15px] text-ink-soft">{judgment.reason}</p>
           )}
@@ -103,6 +114,7 @@ function Group({
   open,
   setOpen,
   setActive,
+  onShow,
 }: {
   title: string;
   reqs: Requirement[];
@@ -110,6 +122,7 @@ function Group({
   open: string | null;
   setOpen: (id: string | null) => void;
   setActive: (m: ActiveMark | null, source: "row" | "chip", reqId: string) => void;
+  onShow: (m: ActiveMark) => void;
 }) {
   if (!reqs.length) return null;
   const byId = new Map(report.judgments.map((j) => [j.requirement_id, j]));
@@ -125,6 +138,7 @@ function Group({
             expanded={open === r.id}
             onToggle={() => setOpen(open === r.id ? null : r.id)}
             onActive={(m, src) => setActive(m, src, r.id)}
+            onShow={onShow}
           />
         ))}
       </ul>
@@ -196,7 +210,9 @@ export function FitView({ job, resume, report }: { job: Job; resume: Resume; rep
               This is a quick estimate from keyword and meaning overlap. The requirement-by-requirement check needs AI, which is off on this server.
             </Notice>
           </div>
-          <div className="mt-3"><Button onClick={() => checkFit(job.id)} disabled={busy}>{busy ? <Spinner /> : null}Check again</Button></div>
+          {s.llm !== false && (
+            <div className="mt-3"><Button onClick={() => checkFit(job.id)} disabled={busy}>{busy ? <Spinner /> : null}Check again</Button></div>
+          )}
         </div>
         <ResumeSheet lines={resume.lines} />
       </div>
@@ -212,6 +228,14 @@ export function FitView({ job, resume, report }: { job: Job; resume: Resume; rep
     setHover(m);
   };
 
+  // Narrow screens: the sheet sits below the list, so pin the highlight and bring the first cited line into view.
+  const showInResume = (m: ActiveMark) => {
+    setPinned(m);
+    const el = document.querySelector<HTMLElement>(`[data-line="${m.ids[0]}"]`);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el?.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  };
+
   const handleOpen = (id: string | null) => {
     setOpen(id);
     const j = id ? report.judgments.find((x) => x.requirement_id === id) : undefined;
@@ -221,8 +245,8 @@ export function FitView({ job, resume, report }: { job: Job; resume: Resume; rep
   return (
     <div className="grid gap-6 lg:grid-cols-[minmax(320px,400px)_1fr]">
       <div className="min-w-0">
-        <Group title="Must-have" reqs={must} report={report} open={open} setOpen={handleOpen} setActive={setActive} />
-        <Group title="Nice to have" reqs={nice} report={report} open={open} setOpen={handleOpen} setActive={setActive} />
+        <Group title="Must-have" reqs={must} report={report} open={open} setOpen={handleOpen} setActive={setActive} onShow={showInResume} />
+        <Group title="Nice to have" reqs={nice} report={report} open={open} setOpen={handleOpen} setActive={setActive} onShow={showInResume} />
       </div>
       <div className="min-w-0 lg:sticky lg:top-6 lg:self-start">
         <ResumeSheet lines={resume.lines} ticks={ticks} active={active} scroll className="lg:max-h-[calc(100vh-3rem)] max-h-[70vh]" />

@@ -56,6 +56,17 @@ class GeminiLLM:
             return None
         return self.cache_dir / key[:2] / f"{key}.json"
 
+    @staticmethod
+    def _write_cache(path: Optional[Path], result: BaseModel) -> None:
+        """Best-effort cache write: an unwritable cache must never fail the call."""
+        if path is None:
+            return
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(result.model_dump_json(), encoding="utf-8")
+        except OSError:
+            pass
+
     def generate_json(self, prompt: str, schema: Type[T], *, temperature: float = 0.0) -> T:
         key = _cache_key(self.model, prompt, schema, temperature)
         path = self._cache_path(key)
@@ -85,9 +96,7 @@ class GeminiLLM:
                 if not response.text:
                     raise LLMError("LLM returned no text")
                 result = schema.model_validate_json(response.text)
-                if path is not None:
-                    path.parent.mkdir(parents=True, exist_ok=True)
-                    path.write_text(result.model_dump_json(), encoding="utf-8")
+                self._write_cache(path, result)
                 return result
             except (ValidationError, LLMError) as e:
                 last_error = e  # malformed reply: retry immediately
@@ -135,4 +144,5 @@ def set_llm(llm: Optional[LLM]) -> None:
 
 def llm_available() -> bool:
     """True when a real LLM is configured (or a test double was installed)."""
-    return _llm is not None or bool(os.environ.get("GEMINI_API_KEY"))
+    key = os.environ.get("GEMINI_API_KEY", "").strip()
+    return _llm is not None or (bool(key) and key != "your-api-key-here")  # .env.example placeholder

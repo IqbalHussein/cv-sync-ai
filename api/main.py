@@ -7,6 +7,10 @@ import time
 from contextlib import asynccontextmanager
 
 import logging
+
+from dotenv import load_dotenv
+
+load_dotenv()  # local dev: read GEMINI_API_KEY etc. from .env; no-op in production
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware

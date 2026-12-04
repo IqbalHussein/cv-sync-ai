@@ -43,12 +43,11 @@ python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 cp .env.example .env              # set GEMINI_API_KEY only if you have one
-set -a; . ./.env; set +a          # the API does not read .env itself; this exports it
 uvicorn api.main:app --reload     # http://127.0.0.1:8000/docs
 ```
 
-Leave `GEMINI_API_KEY` unset (or remove the placeholder line) if you do not have a key. With a placeholder
-value the API reports the LLM as available, and LLM calls then fail with a 503. Only `GEMINI_API_KEY`
+Without a real `GEMINI_API_KEY` (the `.env.example` placeholder counts as none) the app still ranks jobs,
+gives quick fit estimates and runs Learn next; only `GEMINI_API_KEY`
 enables the LLM endpoints (`/tailor`, `/cover-letter`, and the LLM path of `/fit-report`). The other
 environment variables are listed in `api/README.md`.
 

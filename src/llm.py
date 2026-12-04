@@ -13,6 +13,7 @@ Tests swap in FakeLLM with set_llm(); nothing in tests should hit the network.
 import hashlib
 import json
 import os
+import re
 import time
 from pathlib import Path
 from typing import Callable, Optional, Protocol, Type, TypeVar
@@ -22,12 +23,27 @@ from pydantic import BaseModel, ValidationError
 DEFAULT_MODEL = "gemini-2.5-flash"
 CACHE_DIR = Path(os.environ.get("CVSYNC_LLM_CACHE", os.path.join("data", "cache", "llm")))
 MAX_ATTEMPTS = 3
+RATE_LIMIT_ATTEMPTS = 6
+MAX_BACKOFF_SECONDS = 60.0
+_RETRY_DELAY_RE = re.compile(r"retryDelay['\"]?\s*[:=]\s*['\"]?(\d+(?:\.\d+)?)s")
 
 T = TypeVar("T", bound=BaseModel)
 
 
 class LLMError(RuntimeError):
     """Raised when the LLM cannot produce a valid reply."""
+
+
+def _is_rate_limit(e: Exception) -> bool:
+    """True for HTTP 429 / RESOURCE_EXHAUSTED errors from the Gemini SDK."""
+    return getattr(e, "code", None) == 429 or "RESOURCE_EXHAUSTED" in str(e)
+
+
+def _backoff_seconds(e: Exception, attempt: int) -> float:
+    """Server-suggested retry delay when present, else exponential backoff; capped."""
+    m = _RETRY_DELAY_RE.search(str(e))
+    delay = float(m.group(1)) if m else 2.0 ** (attempt + 1)
+    return min(MAX_BACKOFF_SECONDS, delay)
 
 
 class LLM(Protocol):
@@ -90,7 +106,11 @@ class GeminiLLM:
             temperature=temperature,
         )
         last_error: Optional[Exception] = None
-        for attempt in range(MAX_ATTEMPTS):
+        attempts = errors = rate_limits = 0
+        # Ordinary failures get MAX_ATTEMPTS tries; rate limits get RATE_LIMIT_ATTEMPTS
+        # with longer, server-guided waits, since they clear on their own.
+        while errors < MAX_ATTEMPTS and rate_limits < RATE_LIMIT_ATTEMPTS:
+            attempts += 1
             try:
                 response = client.models.generate_content(model=self.model, contents=prompt, config=config)
                 if not response.text:
@@ -100,10 +120,16 @@ class GeminiLLM:
                 return result
             except (ValidationError, LLMError) as e:
                 last_error = e  # malformed reply: retry immediately
+                errors += 1
             except Exception as e:  # network / quota / server errors
                 last_error = e
-                time.sleep(2 ** attempt)
-        raise LLMError(f"LLM call failed after {MAX_ATTEMPTS} attempts: {last_error}") from last_error
+                if _is_rate_limit(e):
+                    time.sleep(_backoff_seconds(e, rate_limits))
+                    rate_limits += 1
+                else:
+                    errors += 1
+                    time.sleep(2 ** errors)
+        raise LLMError(f"LLM call failed after {attempts} attempts: {last_error}") from last_error
 
 
 class FakeLLM:

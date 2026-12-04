@@ -255,6 +255,7 @@ def requirements_scores(df: pd.DataFrame, split: str, corpus, rows, workers: int
     path = _requirements_path(split)
     cache = _load_requirements_cache(path)
     todo = [int(r) for r in rows if int(r) not in cache]
+    results = dict(cache)
 
     def one(i):
         resume = corpus.resumes[df["resume_text"].iat[i]]
@@ -266,13 +267,17 @@ def requirements_scores(df: pd.DataFrame, split: str, corpus, rows, workers: int
         done = 0
         with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
             for i, score, method in pool.map(one, todo):
-                cache[i] = (score, method)
                 done += 1
+                results[i] = (score, method)
+                # Fallbacks usually mean the LLM call failed; leave them out of the
+                # cache so a rerun retries them instead of freezing a degraded score.
+                if method != "fallback_hybrid":
+                    cache[i] = (score, method)
                 if done % checkpoint_every == 0:
                     _save_requirements_cache(path, cache)
                     print(f"[requirements:{split}] {done}/{len(todo)} pairs")
         _save_requirements_cache(path, cache)
-    return {int(r): cache[int(r)] for r in rows}
+    return {int(r): results[int(r)] for r in rows}
 
 
 def select_alpha(train_df: pd.DataFrame, rows, req: np.ndarray, sem: np.ndarray) -> tuple:

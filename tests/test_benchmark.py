@@ -122,3 +122,44 @@ def test_select_alpha_picks_best_blend():
 def test_hybrid_scorer_is_default():
     src = open(fb.__file__, encoding="utf-8").read()
     assert 'default="hybrid"' in src and 'choices=["hybrid", "requirements"]' in src
+
+
+def test_requirements_fallbacks_are_not_cached(tmp_path, monkeypatch):
+    import sys
+    import types
+
+    import pandas as pd
+
+    from benchmarks import fit_benchmark as fb
+    from src.schemas import FitReport
+
+    monkeypatch.setattr(fb, "DATA_DIR", str(tmp_path))
+    calls = []
+
+    def fake_build(resume, job, llm=None):
+        calls.append(job["text"])
+        method = "fallback_hybrid" if job["text"] == "bad" else "requirements"
+        return FitReport(job_id="0", requirements=[], judgments=[], fit_score=0.5,
+                         must_have_gaps=0, method=method)
+
+    monkeypatch.setitem(sys.modules, "src.requirements", types.SimpleNamespace(build_fit_report=fake_build))
+    df = pd.DataFrame({"resume_text": ["r", "r"], "job_description_text": ["good", "bad"]})
+    corpus = types.SimpleNamespace(resumes={"r": {}}, jobs={"good": {"text": "good"}, "bad": {"text": "bad"}})
+
+    first = fb.requirements_scores(df, "test", corpus, [0, 1], workers=1)
+    assert first[1][1] == "fallback_hybrid"
+    calls.clear()
+    fb.requirements_scores(df, "test", corpus, [0, 1], workers=1)
+    assert calls == ["bad"]  # the good pair came from cache, the fallback was retried
+
+
+def test_llm_backoff_uses_server_retry_delay():
+    from src.llm import _backoff_seconds, _is_rate_limit
+
+    class E(Exception):
+        code = 429
+
+    e = E("429 RESOURCE_EXHAUSTED {'retryDelay': '23s'}")
+    assert _is_rate_limit(e)
+    assert _backoff_seconds(e, 0) == 23.0
+    assert _backoff_seconds(Exception("other"), 10) == 60.0

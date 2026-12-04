@@ -8,7 +8,7 @@ __pycache__/
 *.pyd
 .ipynb_checkpoints/
 *.csv
-*.json
+data/**/*.json
 *.pickle
 *.xlsx
 *.pdf

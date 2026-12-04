@@ -153,3 +153,17 @@ def test_build_fit_reports_preserves_order():
     jobs = [{**JOB, "id": i} for i in (1, 2, 3)]
     reports = build_fit_reports(RESUME, jobs, llm=FakeLLM(_responder), matcher=FakeMatcher())
     assert [r.job_id for r in reports] == ["1", "2", "3"]
+
+
+def test_build_fit_report_falls_back_when_no_requirements_found():
+    from src.llm import FakeLLM
+    from src.requirements import build_fit_report
+    from src.requirements.extract import RequirementList
+
+    llm = FakeLLM(lambda prompt, schema: RequirementList(requirements=[]))
+    resume = {"text": "Python", "sections": {}, "skills_all": ["Python"],
+              "lines": [{"id": "L1", "text": "Python developer", "section": "skills"}]}
+    job = {"id": 7, "title": "Dev", "company": "X", "text": "We offer great perks.", "skills": ["Python"]}
+    report = build_fit_report(resume, job, llm=llm, matcher=False)
+    assert report.method == "fallback_hybrid"
+    assert report.job_id == "7"

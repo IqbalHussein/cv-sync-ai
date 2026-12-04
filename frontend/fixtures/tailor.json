@@ -1,0 +1,72 @@
+{
+  "job_id": "gh-4012345",
+  "bullets": [
+    {
+      "id": "T1",
+      "source_line_ids": [
+        "L4"
+      ],
+      "original": "Built a REST API in Python and FastAPI serving 2,000 daily requests for a campus club app",
+      "rewritten": "Designed and shipped a production REST API in Python (FastAPI) handling 2,000 daily requests, owning endpoints, data models and deployment",
+      "requirement_ids": [
+        "R1"
+      ],
+      "flags": []
+    },
+    {
+      "id": "T2",
+      "source_line_ids": [
+        "L5"
+      ],
+      "original": "Containerized three services with Docker and set up GitHub Actions CI with unit tests",
+      "rewritten": "Containerized three backend services with Docker and built a GitHub Actions CI/CD pipeline that runs unit tests on every push",
+      "requirement_ids": [
+        "R2",
+        "R5"
+      ],
+      "flags": []
+    },
+    {
+      "id": "T3",
+      "source_line_ids": [
+        "L6"
+      ],
+      "original": "Wrote SQL reports in PostgreSQL that cut weekly reporting time from 3 hours to 20 minutes",
+      "rewritten": "Optimized PostgreSQL reporting queries, cutting weekly reporting time by 90% (3 hours to 20 minutes) for 12 stakeholders",
+      "requirement_ids": [
+        "R4"
+      ],
+      "flags": [
+        {
+          "kind": "unsupported_number",
+          "text": "12 stakeholders",
+          "message": "'12' does not appear in the cited resume line L6."
+        }
+      ]
+    },
+    {
+      "id": "T4",
+      "source_line_ids": [
+        "L5"
+      ],
+      "original": "Containerized three services with Docker and set up GitHub Actions CI with unit tests",
+      "rewritten": "Deployed containerized services to a Kubernetes cluster on AWS",
+      "requirement_ids": [
+        "R2"
+      ],
+      "flags": [
+        {
+          "kind": "unsupported_skill",
+          "text": "Kubernetes",
+          "message": "Kubernetes is not in the cited line or anywhere in the resume."
+        },
+        {
+          "kind": "unsupported_skill",
+          "text": "AWS",
+          "message": "AWS is not in the cited line or anywhere in the resume."
+        }
+      ]
+    }
+  ],
+  "dropped": 0
+}

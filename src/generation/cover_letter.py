@@ -81,3 +81,64 @@ def generate_cover_letter(resume_data: dict, match_result: dict) -> str:
     if not response.text:
         raise CoverLetterError("Cover letter generation returned no text.")
     return response.text.strip()
+
+
+# ---------------------------------------------------------------------------
+# 2.0: grounded cover letter (structured LLM, with grounding flags)
+# ---------------------------------------------------------------------------
+from typing import Optional  # noqa: E402
+
+from pydantic import BaseModel  # noqa: E402
+
+from src.generation.grounding import check_grounding  # noqa: E402
+from src.llm import LLMError, get_llm  # noqa: E402
+from src.schemas import CoverLetter, FitReport  # noqa: E402
+
+
+class LetterOutput(BaseModel):
+    text: str
+
+
+GROUNDED_PROMPT = (
+    "You are an expert career coach writing a professional cover letter. "
+    "Write a concise 3-paragraph letter (plain text, no Markdown). Begin with 'Dear Hiring Manager,'.\n\n"
+    "Target role: {title} at {company}\n\n"
+    "Job requirements the candidate meets (mention the strongest, with evidence from the resume):\n{met}\n\n"
+    "Resume:\n{resume}\n\n"
+    "Rules: use ONLY facts, numbers, tools, employers and outcomes that appear in the resume. "
+    "Never invent experience. No placeholder brackets. Paragraph 3 is an enthusiastic closing with a call to action. "
+    "Return JSON {{\"text\": \"...\"}}."
+)
+
+
+def generate_grounded_cover_letter(
+    resume: dict,
+    job: dict,
+    fit_report: Optional[FitReport] = None,
+    llm=None,
+) -> CoverLetter:
+    """Generate a cover letter and flag numbers/skills/entities not found in the resume."""
+    llm = llm or get_llm()
+    resume_text = resume.get("text", "")
+    title = job.get("title", "the open position")
+    company = job.get("company", "your company")
+
+    met = "(none provided)"
+    if fit_report is not None:
+        met_ids = {j.requirement_id for j in fit_report.judgments if j.status in ("met", "partial")}
+        rows = [f"- {r.text}" for r in fit_report.requirements if r.id in met_ids]
+        met = "\n".join(rows) or met
+
+    prompt = GROUNDED_PROMPT.format(
+        title=title, company=company, met=met, resume=resume_text[: MAX_SECTION_CHARS * 3]
+    )
+    try:
+        out = llm.generate_json(prompt, LetterOutput)
+    except LLMError:
+        raise
+    except Exception as e:
+        raise LLMError(f"Cover letter generation failed: {e}") from e
+
+    text = out.text.strip()
+    flags = check_grounding(text, [resume_text], resume_text, extra_allowed_text=f"{title} {company}")
+    return CoverLetter(job_id=str(job.get("id", "")), text=text, flags=flags)

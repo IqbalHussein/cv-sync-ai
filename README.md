@@ -33,7 +33,7 @@ python main.py --jobs data/test_jobs.txt --resume data/resume.txt --out data --t
 | `--out` | `data` | Directory for `structured_jobs.json`, `resume_structured.json`, `match_report.json` |
 | `--top` | `5` | Number of matches printed |
 
-Jobs are ranked by a match score that blends weighted skill overlap (10%) with semantic similarity (90%); the split is `SKILL_SCORE_WEIGHT` in `src/config/weights.py`, tuned on the fit benchmark below.
+Jobs are ranked by a match score that blends weighted skill overlap with semantic similarity (currently 0% / 100%: the train-selected `SKILL_SCORE_WEIGHT` is 0.0, so ranking is purely semantic); the split is `SKILL_SCORE_WEIGHT` in `src/config/weights.py`, tuned on the fit benchmark below.
 
 ## Web Interface
 Run the Streamlit app for an interactive UI:

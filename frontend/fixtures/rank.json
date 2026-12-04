@@ -1,0 +1,55 @@
+{
+  "ranked": [
+    {
+      "job_id": "lv-8c1d",
+      "title": "Full-Stack Developer Intern",
+      "company": "Lumen Health",
+      "final_score": 0.71,
+      "score": 0.82,
+      "semantic_score": 0.7,
+      "matched_skills": [
+        "Git",
+        "Python",
+        "React",
+        "SQL",
+        "TypeScript"
+      ],
+      "missing_skills": []
+    },
+    {
+      "job_id": "gh-4012345",
+      "title": "Backend Engineer, Platform",
+      "company": "Northwind Labs",
+      "final_score": 0.58,
+      "score": 0.46,
+      "semantic_score": 0.59,
+      "matched_skills": [
+        "CI/CD",
+        "Docker",
+        "PostgreSQL",
+        "Python"
+      ],
+      "missing_skills": [
+        "AWS",
+        "Kubernetes"
+      ]
+    },
+    {
+      "job_id": "ab-77f0",
+      "title": "Data Engineer",
+      "company": "Copperline",
+      "final_score": 0.44,
+      "score": 0.38,
+      "semantic_score": 0.45,
+      "matched_skills": [
+        "Python",
+        "SQL"
+      ],
+      "missing_skills": [
+        "AWS",
+        "Airflow",
+        "Spark"
+      ]
+    }
+  ]
+}

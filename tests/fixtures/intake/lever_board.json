@@ -1,0 +1,10 @@
+[
+ {"id": "aaaa-1111", "text": "Machine Learning Engineer", "hostedUrl": "https://jobs.lever.co/globex/aaaa-1111",
+  "createdAt": 1764000000000, "categories": {"location": "Vancouver, BC"},
+  "descriptionPlain": "Train and deploy models with PyTorch.",
+  "lists": [{"text": "What you'll do", "content": "<li>Build training pipelines</li><li>Deploy on Kubernetes</li>"}],
+  "additionalPlain": "We are an equal opportunity employer."},
+ {"id": "bbbb-2222", "text": "Data Engineer", "hostedUrl": "https://jobs.lever.co/globex/bbbb-2222",
+  "createdAt": 1765000000000, "categories": {"location": "Remote"},
+  "descriptionPlain": "Build ETL pipelines with Python and SQL.", "lists": [], "additionalPlain": ""}
+]

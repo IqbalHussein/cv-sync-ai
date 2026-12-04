@@ -15,7 +15,6 @@ Reports:
 import argparse
 import math
 import os
-import tempfile
 import time
 from datetime import date
 
@@ -26,7 +25,7 @@ from benchmarks.dataset import EXTRACTION_CASES, JOBS, NON_TECH_POSTINGS, RESUME
 from src.config.skills import ALIASES, ALL_SKILLS, PROPER_NOUN_SKILLS, STRICT_SKILLS
 from src.matching.matcher import match_resume_to_jobs
 from src.matching.semantic import get_semantic_matcher
-from src.parsing.resume_parser import parse_resume_from_file
+from src.parsing.resume_parser import parse_resume_text as _parse_resume_text
 from src.parsing.skills_extraction import extract_skills
 
 K = 5
@@ -114,13 +113,7 @@ def build_jobs() -> list[dict]:
 
 def parse_resume_text(text: str) -> dict:
     """Run a resume string through the production file parser."""
-    with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
-        f.write(text)
-        path = f.name
-    try:
-        return parse_resume_from_file(path)
-    finally:
-        os.remove(path)
+    return _parse_resume_text(text)
 
 
 def tfidf_ranking(resume_text: str, jobs: list[dict]) -> list[str]:

@@ -6,6 +6,7 @@ import threading
 import time
 from contextlib import asynccontextmanager
 
+import logging
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.middleware.cors import CORSMiddleware
@@ -75,6 +76,8 @@ class LLMUnavailable(Exception):
     pass
 
 
+logger = logging.getLogger("cvsync.api")
+
 LLM_MSG = "The AI service is not configured or is unavailable right now. Try again later."
 
 
@@ -85,7 +88,9 @@ async def _llm_unavailable_handler(request: Request, exc: LLMUnavailable):
 
 @app.exception_handler(LLMError)
 async def _llm_error_handler(request: Request, exc: LLMError):
-    return JSONResponse({"detail": f"{LLM_MSG} ({exc})", "code": "llm_unavailable"}, status_code=503)
+    # Log the provider error server-side; don't echo provider internals to clients.
+    logger.warning("LLM call failed on %s: %s", request.url.path, exc)
+    return JSONResponse({"detail": LLM_MSG, "code": "llm_unavailable"}, status_code=503)
 
 
 def require_llm() -> None:
@@ -114,7 +119,7 @@ def _client_ip(request: Request) -> str:
 
 def rate_limit(request: Request) -> None:
     try:
-        capacity = float(os.environ.get("LLM_RATE_LIMIT", "30"))
+        capacity = float(os.environ.get("LLM_RATE_LIMIT", "60"))
     except ValueError:
         capacity = 30.0
     ip = _client_ip(request)

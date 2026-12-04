@@ -11,5 +11,5 @@ Environment variables:
 | `GEMINI_API_KEY` | - | enables LLM endpoints (`/tailor`, `/cover-letter`, LLM `/fit-report`) |
 | `CORS_ORIGINS` | `http://localhost:3000` | comma-separated allowed origins |
 | `CORS_ALLOW_VERCEL_PREVIEWS` | - | `1` also allows `https://*.vercel.app` |
-| `LLM_RATE_LIMIT` | `30` | LLM requests per IP per 10 minutes |
+| `LLM_RATE_LIMIT` | `60` | LLM requests per IP per 10 minutes |
 | `CVSYNC_SKIP_WARMUP` | - | `1` skips background model loading (tests) |

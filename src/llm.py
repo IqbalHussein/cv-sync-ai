@@ -34,9 +34,21 @@ class LLMError(RuntimeError):
     """Raised when the LLM cannot produce a valid reply."""
 
 
+class LLMBillingError(LLMError):
+    """Raised when the API refuses the call for billing reasons (e.g. prepaid credits depleted)."""
+
+
+def _is_billing_error(e: Exception) -> bool:
+    """True for HTTP 402 errors, which Gemini also labels RESOURCE_EXHAUSTED but never clear on retry."""
+    return getattr(e, "code", None) == 402
+
+
 def _is_rate_limit(e: Exception) -> bool:
-    """True for HTTP 429 / RESOURCE_EXHAUSTED errors from the Gemini SDK."""
-    return getattr(e, "code", None) == 429 or "RESOURCE_EXHAUSTED" in str(e)
+    """True for HTTP 429 errors from the Gemini SDK (only these clear by waiting)."""
+    code = getattr(e, "code", None)
+    if code is not None:
+        return code == 429
+    return "429" in str(e) and "RESOURCE_EXHAUSTED" in str(e)
 
 
 def _backoff_seconds(e: Exception, attempt: int) -> float:
@@ -123,6 +135,8 @@ class GeminiLLM:
                 errors += 1
             except Exception as e:  # network / quota / server errors
                 last_error = e
+                if _is_billing_error(e):
+                    raise LLMBillingError(f"LLM call refused for billing reasons: {e}") from e
                 if _is_rate_limit(e):
                     time.sleep(_backoff_seconds(e, rate_limits))
                     rate_limits += 1

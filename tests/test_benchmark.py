@@ -163,3 +163,44 @@ def test_llm_backoff_uses_server_retry_delay():
     assert _is_rate_limit(e)
     assert _backoff_seconds(e, 0) == 23.0
     assert _backoff_seconds(Exception("other"), 10) == 60.0
+
+
+def test_llm_billing_error_is_not_a_rate_limit():
+    from src.llm import _is_billing_error, _is_rate_limit
+
+    class E(Exception):
+        code = 402
+
+    e = E("402 RESOURCE_EXHAUSTED. Your prepayment credits are depleted.")
+    assert _is_billing_error(e)
+    assert not _is_rate_limit(e)
+
+
+def test_llm_billing_error_fails_fast(monkeypatch, tmp_path):
+    import types as pytypes
+
+    import pytest
+    from pydantic import BaseModel
+
+    from src import llm as llm_mod
+
+    class E(Exception):
+        code = 402
+
+    calls = []
+
+    class Models:
+        def generate_content(self, **kw):
+            calls.append(kw)
+            raise E("402 RESOURCE_EXHAUSTED. Your prepayment credits are depleted.")
+
+    client = pytypes.SimpleNamespace(models=Models())
+    monkeypatch.setattr("src.generation.get_gemini_client", lambda: client)
+    monkeypatch.setattr(llm_mod.time, "sleep", lambda s: pytest.fail("billing errors must not back off"))
+
+    class Reply(BaseModel):
+        ok: bool
+
+    with pytest.raises(llm_mod.LLMBillingError):
+        llm_mod.GeminiLLM(model="m", cache_dir=tmp_path).generate_json("p", Reply)
+    assert len(calls) == 1

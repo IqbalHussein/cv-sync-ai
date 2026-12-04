@@ -30,6 +30,23 @@ NEXT_PUBLIC_USE_FIXTURES=0 NEXT_PUBLIC_API_URL=http://localhost:8000 npm run dev
 (or put these in `.env.local`). Error bodies `{detail, code}` are shown as readable messages;
 `code: "llm_unavailable"` shows the "AI features are off on this server" message.
 
+## Deploy to Vercel
+
+Import the repository in Vercel and set **Root Directory** to `frontend`. Next.js needs no `vercel.json`;
+Vercel detects the framework and runs `npm run build`.
+
+Set these environment variables for the Production environment (and Preview, if you want previews to
+use the API):
+
+| Variable | Value | Notes |
+|---|---|---|
+| `NEXT_PUBLIC_USE_FIXTURES` | `0` | Use the live API instead of the bundled fixtures. |
+| `NEXT_PUBLIC_API_URL` | `https://<api host>` | No trailing slash, e.g. the Hugging Face Space or Render URL from `deploy/huggingface/README.md`. |
+
+`NEXT_PUBLIC_*` values are inlined at build time, so change them in Vercel and redeploy. On the API side,
+`CORS_ORIGINS` must include your Vercel origin (`https://<project>.vercel.app`), or the browser will block
+every request. Use `CORS_ALLOW_VERCEL_PREVIEWS=1` on the API if you want preview deployments to work too.
+
 ## Where things are
 
 - `lib/api.ts`: typed client, one function per endpoint, plus the fixture switch.

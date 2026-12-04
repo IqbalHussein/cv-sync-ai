@@ -1,0 +1,13 @@
+# Render Blueprint for the CVSyncAI API. See deploy/huggingface/README.md (Render section).
+services:
+  - type: web
+    name: cvsyncai-api
+    runtime: docker
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false  # set in the Render dashboard; never commit the value
+      - key: CORS_ORIGINS
+        value: https://your-app.vercel.app  # replace with your frontend origin

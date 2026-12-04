@@ -4,6 +4,7 @@ Benchmark CVSyncAI's skill extraction and job ranking against hand-labeled data.
 Usage:
     python -m benchmarks.run_benchmark            # full run, writes benchmarks/RESULTS.md
     python -m benchmarks.run_benchmark --no-semantic   # skip the embedding model
+    python -m benchmarks.run_benchmark --no-semantic --out ci.md --json ci.json   # no overwrite of RESULTS.md; raw metrics for check_regression
 
 Reports:
 1. Skill extraction precision / recall / F1 (micro-averaged) for the spaCy
@@ -13,6 +14,7 @@ Reports:
 3. Throughput: time to rank all postings for one resume.
 """
 import argparse
+import json
 import math
 import os
 import time
@@ -208,15 +210,23 @@ def render(extraction: dict, ranking: dict) -> str:
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[1])
     parser.add_argument("--no-semantic", action="store_true", help="Skip embedding-based rankers")
+    parser.add_argument("--out", default=RESULTS_PATH,
+                        help="Where to write the Markdown report (default: benchmarks/RESULTS.md)")
+    parser.add_argument("--json", metavar="PATH",
+                        help="Also write the raw metrics as JSON (input to benchmarks.check_regression)")
     args = parser.parse_args(argv)
 
     extraction = run_extraction()
     ranking = run_ranking(use_semantic=not args.no_semantic)
     report = render(extraction, ranking)
     print(report)
-    with open(RESULTS_PATH, "w", encoding="utf-8") as f:
+    with open(args.out, "w", encoding="utf-8") as f:
         f.write(report)
-    print(f"Wrote {RESULTS_PATH}")
+    print(f"Wrote {args.out}")
+    if args.json:
+        with open(args.json, "w", encoding="utf-8") as f:
+            json.dump({"extraction": extraction, "ranking": ranking}, f, indent=2)
+        print(f"Wrote {args.json}")
 
 
 if __name__ == "__main__":

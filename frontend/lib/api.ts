@@ -22,6 +22,8 @@ import gapsFx from "../fixtures/market-gaps.json";
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "").replace(/\/$/, "");
 export const USE_FIXTURES = process.env.NEXT_PUBLIC_USE_FIXTURES === "1";
 
+export const LLM_OFF = "This needs AI, which isn't set up on this server yet. Your fit score and Learn next still work.";
+
 export class ApiError extends Error {
   code?: string;
   status: number;
@@ -63,7 +65,7 @@ async function request(path: string, init: RequestInit): Promise<Response> {
   try {
     res = await fetch(`${API_URL}${path}`, init);
   } catch {
-    throw new ApiError("We can't reach the server. Check your connection and try again.", 0, "network");
+    throw new ApiError("Can't reach the CVSyncAI server. Check your connection and try again.", 0, "network");
   }
   if (!res.ok) {
     let detail: unknown;
@@ -76,11 +78,10 @@ async function request(path: string, init: RequestInit): Promise<Response> {
       /* non-JSON error body */
     }
     if (code === "llm_unavailable") {
-      throw new ApiError(
-        "AI features are off on this server. Fit scores from the fast pass still work; tailoring and cover letters need an AI key.",
-        res.status,
-        code,
-      );
+      throw new ApiError(LLM_OFF, res.status, code);
+    }
+    if (res.status === 429) {
+      throw new ApiError("Too many AI requests from this browser. Try again in a few minutes.", 429, code);
     }
     throw new ApiError(readableDetail(detail), res.status, code);
   }
@@ -97,7 +98,10 @@ async function postJson<T>(path: string, body: unknown): Promise<T> {
 }
 
 export function health(): Promise<HealthResponse> {
-  if (USE_FIXTURES) return fixture(healthFx, 100);
+  if (USE_FIXTURES) {
+    const llm = process.env.NEXT_PUBLIC_FIXTURE_LLM !== "0"; // dev-only toggle to preview a server without AI
+    return fixture({ ...healthFx, llm }, 100);
+  }
   return request("/health", { method: "GET" }).then((r) => r.json());
 }
 
@@ -195,7 +199,15 @@ export async function marketGaps(
   fitReports: FitReport[],
   threshold = 0.7,
 ): Promise<MarketGapReport> {
-  if (USE_FIXTURES) return fixture<MarketGapReport>(gapsFx, 600);
+  if (USE_FIXTURES) {
+    const r = await fixture<MarketGapReport>(gapsFx, 600);
+    if (fitReports.length === 0) {
+      // Like the real API: with no requirement-level reports it ranks by skills only.
+      r.method = "skills_only";
+      r.gaps = r.gaps.map((g) => ({ ...g, jobs_unlocked: 0, total_score_gain: 0 }));
+    }
+    return r;
+  }
   return postJson<MarketGapReport>("/market-gaps", { resume, jobs, fit_reports: fitReports, threshold });
 }
 

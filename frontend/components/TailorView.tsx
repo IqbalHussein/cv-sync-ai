@@ -3,7 +3,7 @@
 import { Fragment, useState } from "react";
 import * as api from "@/lib/api";
 import type { FitReport, Job, Resume, TailoredBullet } from "@/lib/types";
-import { acceptAllClean, errMsg, setDecision, setTailor, useStore } from "@/lib/store";
+import { acceptAllClean, aiErr, errMsg, setDecision, setTailor, useStore } from "@/lib/store";
 import { Button, ErrorNote, Skeleton, Spinner, Tip } from "./ui";
 
 function Flagged({ bullet }: { bullet: TailoredBullet }) {
@@ -105,7 +105,7 @@ export function TailorView({ job, resume, report }: { job: Job; resume: Resume; 
     try {
       setTailor(job.id, await api.tailor(resume, job, report ?? null));
     } catch (e) {
-      setError(errMsg(e));
+      setError(aiErr(e));
     } finally {
       setBusy(false);
     }
@@ -126,6 +126,7 @@ export function TailorView({ job, resume, report }: { job: Job; resume: Resume; 
     }
   }
 
+  const noAi = s.llm === false;
   const exportDisabled = api.USE_FIXTURES || accepted.length === 0;
   const exportTip = api.USE_FIXTURES ? "Needs the API" : "Accept at least one bullet first";
 
@@ -139,11 +140,16 @@ export function TailorView({ job, resume, report }: { job: Job; resume: Resume; 
 
       {!result && !busy && (
         <div className="rounded-[6px] border border-dashed border-rule px-5 py-6">
+          {noAi && (
+            <p className="mb-3 max-w-[56ch] text-[15px] text-ink">
+              Tailoring needs AI, which isn&apos;t set up on this server yet. Your fit score and Learn next still work.
+            </p>
+          )}
           <p className="max-w-[56ch] text-[15px] text-ink-soft">
             We rewrite the resume lines that matter most for this job. Every rewrite is checked against your original: numbers, tools and names that aren&apos;t in your resume get flagged.
           </p>
           <div className="mt-4">
-            <Button variant="primary" onClick={generate}>Tailor my resume</Button>
+            <Button variant="primary" onClick={generate} disabled={noAi}>Tailor my resume</Button>
           </div>
         </div>
       )}
@@ -171,7 +177,7 @@ export function TailorView({ job, resume, report }: { job: Job; resume: Resume; 
             </p>
             <div className="flex gap-2">
               <Button onClick={() => acceptAllClean(job.id)} disabled={cleanLeft === 0}>Accept all without warnings</Button>
-              <Button variant="quiet" onClick={generate}>Tailor again</Button>
+              <Button variant="quiet" onClick={generate} disabled={noAi}>Tailor again</Button>
             </div>
           </div>
           {result.dropped > 0 && (

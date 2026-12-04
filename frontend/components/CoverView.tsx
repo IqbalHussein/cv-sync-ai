@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import * as api from "@/lib/api";
 import type { FitReport, Job, Resume } from "@/lib/types";
-import { errMsg, setCover, useStore } from "@/lib/store";
+import { aiErr, errMsg, setCover, useStore } from "@/lib/store";
 import { Button, ErrorNote, Skeleton, Spinner, Tip } from "./ui";
 
 export function CoverView({ job, resume, report }: { job: Job; resume: Resume; report: FitReport | undefined }) {
@@ -12,6 +12,7 @@ export function CoverView({ job, resume, report }: { job: Job; resume: Resume; r
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exporting, setExporting] = useState<string | null>(null);
+  const noAi = s.llm === false;
   const area = useRef<HTMLTextAreaElement>(null);
 
   useEffect(() => {
@@ -27,7 +28,7 @@ export function CoverView({ job, resume, report }: { job: Job; resume: Resume; r
     try {
       setCover(job.id, await api.coverLetter(resume, job, report ?? null));
     } catch (e) {
-      setError(errMsg(e));
+      setError(aiErr(e));
     } finally {
       setBusy(false);
     }
@@ -56,10 +57,15 @@ export function CoverView({ job, resume, report }: { job: Job; resume: Resume; r
 
       {!cover && !busy && (
         <div className="rounded-[6px] border border-dashed border-rule px-5 py-6">
+          {noAi && (
+            <p className="mb-3 max-w-[56ch] text-[15px] text-ink">
+              Cover letters need AI, which isn&apos;t set up on this server yet. Your fit score and Learn next still work.
+            </p>
+          )}
           <p className="max-w-[56ch] text-[15px] text-ink-soft">
             We draft a short letter from your resume and this posting, then check it for numbers, tools and names your resume doesn&apos;t support. You can edit it before you download.
           </p>
-          <div className="mt-4"><Button variant="primary" onClick={generate}>Write cover letter</Button></div>
+          <div className="mt-4"><Button variant="primary" onClick={generate} disabled={noAi}>Write cover letter</Button></div>
         </div>
       )}
 
@@ -112,7 +118,7 @@ export function CoverView({ job, resume, report }: { job: Job; resume: Resume; r
                 </span>
               </Tip>
             ))}
-            <Button variant="quiet" onClick={generate}>Write again</Button>
+            <Button variant="quiet" onClick={generate} disabled={noAi}>Write again</Button>
           </div>
         </>
       )}

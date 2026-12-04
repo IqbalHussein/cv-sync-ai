@@ -44,10 +44,7 @@ export function ErrorNote({ children, action }: { children: ReactNode; action?: 
       role="alert"
       className="flex flex-wrap items-center justify-between gap-3 rounded-[6px] border border-gap/50 px-3.5 py-2.5 text-[15px]"
     >
-      <p className="text-ink">
-        <span className="font-medium text-gap">Something went wrong. </span>
-        {children}
-      </p>
+      <p className="text-ink">{children}</p>
       {action}
     </div>
   );

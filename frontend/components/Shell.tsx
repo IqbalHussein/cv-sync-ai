@@ -3,7 +3,8 @@
 import * as Tooltip from "@radix-ui/react-tooltip";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { sortedJobs, useStore } from "@/lib/store";
+import { useEffect } from "react";
+import { loadHealth, sortedJobs, useStore } from "@/lib/store";
 import { percent } from "./Strip";
 import { AddJobDialog } from "./AddJob";
 import { Button } from "./ui";
@@ -17,6 +18,9 @@ const navItem = (active: boolean) =>
 export function Shell({ children }: { children: React.ReactNode }) {
   const s = useStore();
   const path = usePathname();
+  useEffect(() => {
+    void loadHealth();
+  }, []);
 
   if (!s.hydrated) {
     return <div className="min-h-screen" aria-busy="true" />;

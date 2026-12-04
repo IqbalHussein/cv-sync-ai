@@ -73,7 +73,10 @@ export default function JobPage() {
               )}
             </>
           ) : report ? (
-            <span className="text-[18px] font-medium tabular-nums">{percent(report.fit_score)}% fit</span>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-[18px] font-medium tabular-nums">{percent(report.fit_score)}% fit</span>
+              <span className="text-[13px] text-ink-soft">quick estimate</span>
+            </span>
           ) : rank ? (
             <span className="text-[15px] text-ink-soft">
               <span className="text-[18px] font-medium tabular-nums text-ink">{percent(rank.final_score)}%</span> quick match, not checked against each requirement yet

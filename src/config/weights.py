@@ -41,8 +41,9 @@ SKILL_WEIGHTS = {
 }
 
 # Tuned on the resume/JD fit benchmark train split (see benchmarks/FIT_RESULTS.md):
-# semantic similarity carries most of the signal; a small skill share breaks ties.
-SKILL_SCORE_WEIGHT = 0.1
+# train NDCG was highest at 0.0 (pure semantic similarity), so skill overlap no
+# longer contributes to the final score; it is still reported in match results.
+SKILL_SCORE_WEIGHT = 0.0
 
 _unknown = set(SKILL_WEIGHTS) - set(ALL_SKILLS)
 assert not _unknown, f"SKILL_WEIGHTS keys missing from ALL_SKILLS: {sorted(_unknown)}"

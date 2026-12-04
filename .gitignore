@@ -17,3 +17,4 @@ Thumbs.db
 
 # Downloaded benchmark data and cached scores
 data/external/
+data/cache/

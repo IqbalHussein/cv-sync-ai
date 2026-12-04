@@ -133,6 +133,23 @@ def _looks_like_heading(line: str) -> bool:
 
     return False
 
+def heading_to_section(line: str) -> str:
+    """Map a heading line (see _looks_like_heading) to its canonical section name."""
+    heading_norm = _normalize_heading(line)
+    canonical = HEADING_ALIASES.get(heading_norm)
+    if canonical:
+        return canonical
+    if any(k in heading_norm for k in ("experience", "history", "employment", "work")):
+        return "experience"
+    if "project" in heading_norm:
+        return "projects"
+    if any(k in heading_norm for k in ("skill", "technologies", "tech stack")):
+        return "skills"
+    if any(k in heading_norm for k in ("education", "academic", "degree")):
+        return "education"
+    return "other"
+
+
 def split_resume_sections(resume_text: str) -> Dict[str, str]:
     """
     Split a normalized resume text into sections based on heading lines.
@@ -165,19 +182,7 @@ def split_resume_sections(resume_text: str) -> Dict[str, str]:
     for line in lines:
         if _looks_like_heading(line):
             # We hit a new section heading
-            heading_norm = _normalize_heading(line)
-            canonical = HEADING_ALIASES.get(heading_norm)
-            if not canonical:
-                if any(k in heading_norm for k in ("experience", "history", "employment", "work")):
-                    canonical = "experience"
-                elif "project" in heading_norm:
-                    canonical = "projects"
-                elif any(k in heading_norm for k in ("skill", "technologies", "tech stack")):
-                    canonical = "skills"
-                elif any(k in heading_norm for k in ("education", "academic", "degree")):
-                    canonical = "education"
-                else:
-                    canonical = "other"
+            canonical = heading_to_section(line)
 
             # If this is the first heading, preamble becomes summary
             if current_section is None:
@@ -231,11 +236,18 @@ def parse_resume_from_file(filename):
         raw_resume = read_pdf_file(filename)
     else:
         raw_resume = read_text_file(filename)
+    return parse_resume_text(raw_resume)
+
+
+def parse_resume_text(raw_resume: str) -> dict:
+    """
+    Parse raw resume text into the same structure as parse_resume_from_file,
+    plus 'lines': numbered logical lines (see src.parsing.resume_lines) that
+    fit reports and tailoring cite as L1, L2, ...
+    """
+    from src.parsing.resume_lines import split_resume_lines
 
     resume_text = normalize_text(raw_resume)
-
-    
-    
     sections = split_resume_sections(resume_text)
 
     skills_all = extract_skills(resume_text, ALL_SKILLS)
@@ -246,4 +258,5 @@ def parse_resume_from_file(filename):
         "sections": sections,
         "skills_all": skills_all,
         "skills_section": skills_section,
+        "lines": split_resume_lines(resume_text),
     }

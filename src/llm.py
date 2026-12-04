@@ -1,0 +1,138 @@
+"""
+Thin LLM layer for CVSyncAI 2.0.
+
+All structured LLM calls go through generate_json(), which:
+- asks Gemini for JSON matching a pydantic schema (structured output),
+- validates the reply with that schema,
+- retries transient failures with backoff,
+- caches replies on disk by a hash of (model, prompt, schema), so benchmarks
+  and repeat requests don't pay twice.
+
+Tests swap in FakeLLM with set_llm(); nothing in tests should hit the network.
+"""
+import hashlib
+import json
+import os
+import time
+from pathlib import Path
+from typing import Callable, Optional, Protocol, Type, TypeVar
+
+from pydantic import BaseModel, ValidationError
+
+DEFAULT_MODEL = "gemini-2.5-flash"
+CACHE_DIR = Path(os.environ.get("CVSYNC_LLM_CACHE", os.path.join("data", "cache", "llm")))
+MAX_ATTEMPTS = 3
+
+T = TypeVar("T", bound=BaseModel)
+
+
+class LLMError(RuntimeError):
+    """Raised when the LLM cannot produce a valid reply."""
+
+
+class LLM(Protocol):
+    def generate_json(self, prompt: str, schema: Type[T], *, temperature: float = 0.0) -> T: ...
+
+
+def _model_name() -> str:
+    return os.environ.get("GEMINI_MODEL", DEFAULT_MODEL)
+
+
+def _cache_key(model: str, prompt: str, schema: Type[BaseModel], temperature: float) -> str:
+    schema_json = json.dumps(schema.model_json_schema(), sort_keys=True)
+    raw = f"{model}\n{temperature}\n{schema_json}\n{prompt}".encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()
+
+
+class GeminiLLM:
+    """Gemini-backed implementation using the shared client from src.generation."""
+
+    def __init__(self, model: Optional[str] = None, cache_dir: Optional[Path] = CACHE_DIR):
+        self.model = model or _model_name()
+        self.cache_dir = cache_dir
+
+    def _cache_path(self, key: str) -> Optional[Path]:
+        if self.cache_dir is None:
+            return None
+        return self.cache_dir / key[:2] / f"{key}.json"
+
+    def generate_json(self, prompt: str, schema: Type[T], *, temperature: float = 0.0) -> T:
+        key = _cache_key(self.model, prompt, schema, temperature)
+        path = self._cache_path(key)
+        if path is not None and path.exists():
+            try:
+                return schema.model_validate_json(path.read_text(encoding="utf-8"))
+            except ValidationError:
+                path.unlink(missing_ok=True)
+
+        from google.genai import types
+        from src.generation import get_gemini_client
+
+        try:
+            client = get_gemini_client()
+        except RuntimeError as e:
+            raise LLMError(str(e)) from e
+
+        config = types.GenerateContentConfig(
+            response_mime_type="application/json",
+            response_schema=schema,
+            temperature=temperature,
+        )
+        last_error: Optional[Exception] = None
+        for attempt in range(MAX_ATTEMPTS):
+            try:
+                response = client.models.generate_content(model=self.model, contents=prompt, config=config)
+                if not response.text:
+                    raise LLMError("LLM returned no text")
+                result = schema.model_validate_json(response.text)
+                if path is not None:
+                    path.parent.mkdir(parents=True, exist_ok=True)
+                    path.write_text(result.model_dump_json(), encoding="utf-8")
+                return result
+            except (ValidationError, LLMError) as e:
+                last_error = e  # malformed reply: retry immediately
+            except Exception as e:  # network / quota / server errors
+                last_error = e
+                time.sleep(2 ** attempt)
+        raise LLMError(f"LLM call failed after {MAX_ATTEMPTS} attempts: {last_error}") from last_error
+
+
+class FakeLLM:
+    """
+    Test double. `responder(prompt, schema)` returns a pydantic instance, a dict,
+    or a JSON string for the schema. Calls are recorded in `.calls`.
+    """
+
+    def __init__(self, responder: Callable[[str, Type[BaseModel]], object]):
+        self.responder = responder
+        self.calls: list[tuple[str, Type[BaseModel]]] = []
+
+    def generate_json(self, prompt: str, schema: Type[T], *, temperature: float = 0.0) -> T:
+        self.calls.append((prompt, schema))
+        out = self.responder(prompt, schema)
+        if isinstance(out, schema):
+            return out
+        if isinstance(out, str):
+            return schema.model_validate_json(out)
+        return schema.model_validate(out)
+
+
+_llm: Optional[LLM] = None
+
+
+def get_llm() -> LLM:
+    global _llm
+    if _llm is None:
+        _llm = GeminiLLM()
+    return _llm
+
+
+def set_llm(llm: Optional[LLM]) -> None:
+    """Override the process-wide LLM (tests, benchmarks). Pass None to reset."""
+    global _llm
+    _llm = llm
+
+
+def llm_available() -> bool:
+    """True when a real LLM is configured (or a test double was installed)."""
+    return _llm is not None or bool(os.environ.get("GEMINI_API_KEY"))

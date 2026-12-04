@@ -18,16 +18,16 @@ def parse_jobs_from_file(filename):
     jobs, _ = parse_jobs_with_stats(filename)
     return jobs
 
-def parse_jobs_with_stats(filename) -> tuple[list[dict], int]:
+def parse_jobs_from_text(text: str) -> tuple[list[dict], int]:
     """
-    Parse job postings from a text file into structured job records.
+    Parse job postings from raw text into structured job records.
     
-    Reads a file containing multiple job postings separated by '====', extracts
+    Takes text containing multiple job postings separated by '====', extracts
     the title, company, and required skills from each posting, and returns a list
     of structured job dictionaries.
     
     Args:
-        filename: Path to the file containing job postings
+        text: Raw text containing job postings
         
     Returns:
         Tuple of (jobs, skipped) where jobs is a list of job dictionaries, each containing:
@@ -238,9 +238,7 @@ def parse_jobs_with_stats(filename) -> tuple[list[dict], int]:
                 pass
 
         return title, company
-    raw_file_data = read_text_file(filename)
-
-    jobs = raw_file_data.split("====")
+    jobs = text.split("====")
 
     structured_jobs = []
     skipped = 0
@@ -274,3 +272,13 @@ def parse_jobs_with_stats(filename) -> tuple[list[dict], int]:
         structured_jobs.append(job_record)
         
     return structured_jobs, skipped
+
+
+def parse_jobs_with_stats(filename) -> tuple[list[dict], int]:
+    """
+    Parse job postings from a text file into structured job records.
+
+    Reads the file and delegates to parse_jobs_from_text(); see that function
+    for the record format and the meaning of the skipped count.
+    """
+    return parse_jobs_from_text(read_text_file(filename))

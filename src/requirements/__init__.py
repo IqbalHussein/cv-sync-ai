@@ -35,7 +35,7 @@ def build_fit_report(resume: dict, job: dict, llm=None, matcher=None) -> FitRepo
     Build a requirement-grounded FitReport for one resume/job pair.
 
     Falls back to the hybrid matcher (method='fallback_hybrid') when the
-    resume has no numbered lines or the LLM fails. matcher=False disables
+    resume has no numbered lines, the LLM fails, or no requirements are found. matcher=False disables
     embeddings (retrieval and fallback semantics).
     """
     if not resume.get("lines"):
@@ -44,6 +44,9 @@ def build_fit_report(resume: dict, job: dict, llm=None, matcher=None) -> FitRepo
         requirements = extract_requirements(job, llm=llm)
         judgments = judge_requirements(resume, job, requirements, llm=llm, matcher=matcher)
     except LLMError:
+        return _fallback_report(resume, job, matcher)
+    if not requirements:
+        # Nothing checkable was found (e.g. a posting that is all boilerplate).
         return _fallback_report(resume, job, matcher)
     score, must_gaps = score_requirements(requirements, judgments)
     return FitReport(
